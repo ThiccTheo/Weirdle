@@ -6,7 +6,7 @@
     <ClCompile Include="src\data\Data.cpp" />
     <ClCompile Include="src\resource\Resource.cpp" />
     <ClCompile Include="src\tile\Tile.cpp" />
-    <ClCompile Include="src\keyboard\Keyboard.cpp" />
+    <ClCompile Include="src\keyboard\KeyboardKey.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\game\Game.h" />
@@ -15,6 +15,6 @@
     <ClInclude Include="src\data\Data.h" />
     <ClInclude Include="src\resource\Resource.h" />
     <ClInclude Include="src\tile\Tile.h" />
-    <ClInclude Include="src\keyboard\Keyboard.h" />
+    <ClInclude Include="src\keyboard\KeyboardKey.h" />
   </ItemGroup>
 </Project>

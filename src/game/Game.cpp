@@ -2,7 +2,7 @@
 #include "../data/Data.h"
 #include "../resource/Resource.h"
 #include "../tile/Tile.h"
-#include "../keyboard/Keyboard.h"
+#include "../keyboard/KeyboardKey.h"
 
 RenderWindow Game::window;
 const unsigned int Game::WIDTH = 300;
@@ -16,29 +16,29 @@ void Game::init() {
     window.setFramerateLimit(60);
 }
 
-void Game::getWordLength() {
-    Sprite prompt;
-    prompt.setTexture(Resource::lengthPromptTexture);
+void Game::selectWordLength() {
+    Sprite arrows;
+    arrows.setTexture(Resource::lengthArrowsTexture);
     // FIX: removed the keyCount frame counter; arrows now use isKeyJustPressed() so holding one moves the length by 1, not 1 every 8 frames.
-    int temp = 3;
-    Text lengthTxt;
-    Text title;
-    Text selectTxt;
-    selectTxt.setFont(Resource::comfortaa);
-    selectTxt.setCharacterSize(20);
-    selectTxt.setFillColor(Color::Black);
-    selectTxt.setString("SELECT WORD LENGTH:\n        (ARROW KEYS)");
-    title.setFont(Resource::comfortaa);
-    title.setCharacterSize(60);
-    title.setFillColor(Color::Red);
-    title.setOutlineColor(Color::Black);
-    title.setOutlineThickness(1.f);
-    title.setString("WEIRDLE");
-    lengthTxt.setFont(Resource::comfortaa);
-    lengthTxt.setCharacterSize(50);
-    lengthTxt.setFillColor(Color::Black);
-    title.setPosition(10.f, 0.f);
-    selectTxt.setPosition(24.f, 82.f);
+    int selectedLength = 3;
+    Text lengthText;
+    Text titleText;
+    Text selectText;
+    selectText.setFont(Resource::comfortaa);
+    selectText.setCharacterSize(20);
+    selectText.setFillColor(Color::Black);
+    selectText.setString("SELECT WORD LENGTH:\n        (ARROW KEYS)");
+    titleText.setFont(Resource::comfortaa);
+    titleText.setCharacterSize(60);
+    titleText.setFillColor(Color::Red);
+    titleText.setOutlineColor(Color::Black);
+    titleText.setOutlineThickness(1.f);
+    titleText.setString("WEIRDLE");
+    lengthText.setFont(Resource::comfortaa);
+    lengthText.setCharacterSize(50);
+    lengthText.setFillColor(Color::Black);
+    titleText.setPosition(10.f, 0.f);
+    selectText.setPosition(24.f, 82.f);
 
     // FIX: Enter only counts while the window is focused.
     while (!(Keyboard::isKeyPressed(Keyboard::Enter) && window.hasFocus()) && window.isOpen()) {
@@ -51,38 +51,38 @@ void Game::getWordLength() {
         }
 
         window.clear(Color::White);
-        window.draw(selectTxt);
-        window.draw(title);
-        window.draw(prompt);
-        lengthTxt.setString(to_string(temp));
-        if (lengthTxt.getString() != "10") {
-            lengthTxt.setPosition(130.f, 140.f);
+        window.draw(selectText);
+        window.draw(titleText);
+        window.draw(arrows);
+        lengthText.setString(to_string(selectedLength));
+        if (lengthText.getString() != "10") {
+            lengthText.setPosition(130.f, 140.f);
         }
         else {
-            lengthTxt.setPosition(122.f, 140.f);
+            lengthText.setPosition(122.f, 140.f);
         }
-        window.draw(lengthTxt);
+        window.draw(lengthText);
         window.display();
 
-        if (isKeyJustPressed(Keyboard::Left) && temp > Data::MIN_WORD_LENGTH) {
-            temp--;
+        if (isKeyJustPressed(Keyboard::Left) && selectedLength > Data::MIN_WORD_LENGTH) {
+            selectedLength--;
         }
-        else if (isKeyJustPressed(Keyboard::Right) && temp < Data::MAX_WORD_LENGTH) {
-            temp++;
+        else if (isKeyJustPressed(Keyboard::Right) && selectedLength < Data::MAX_WORD_LENGTH) {
+            selectedLength++;
         }
     }
 
-    Game::wordLength = temp;
+    Game::wordLength = selectedLength;
     View view;
-    window.setSize(Vector2u(static_cast<unsigned int>(Data::MAX_WORD_LENGTH * Tile::size), static_cast<unsigned int>((Game::wordLength * Tile::size) + Tile::size) + 120));
+    window.setSize(Vector2u(static_cast<unsigned int>(Data::MAX_WORD_LENGTH * Tile::SIZE), static_cast<unsigned int>((Game::wordLength * Tile::SIZE) + Tile::SIZE) + 120));
     view = window.getView();
     view.setCenter(window.getSize().x / 2.f, window.getSize().y / 2.f);
     view.setSize(static_cast<float>(window.getSize().x), static_cast<float>(window.getSize().y));
     window.setView(view);
 }
 
-void Game::gameOver(bool flag) {
-    if (flag) {
+void Game::gameOver(bool showScreen) {
+    if (showScreen) {
         Time delay = seconds(2);
         sleep(delay);
         window.setSize(Vector2u(WIDTH, HEIGHT));
@@ -94,7 +94,7 @@ void Game::gameOver(bool flag) {
         winText.setOutlineColor(Color::Black);
         winText.setOutlineThickness(1.f);
         winText.setCharacterSize(40);
-        winText.setString("WEIRDLE IN " + to_string(Tile::guesses));
+        winText.setString("WEIRDLE IN " + to_string(Tile::guessCount));
         winText.setPosition(10.f, 20.f);
 
         Text loseText;
@@ -154,16 +154,16 @@ void Game::run() {
     // instead of gameOver() calling run() again.
     while (window.isOpen()) {
         cout << "\033[H\033[J";
-        getWordLength();
+        selectWordLength();
 
         Tile::init();
-        KEY::init();
+        KeyboardKey::init();
         isLost = false;
         isWon = false;
 
-        bool flag = true;
-        // FIX: the round ends once gameOver() returns (flag becomes false).
-        while (window.isOpen() && flag) {
+        bool isRoundActive = true;
+        // FIX: the round ends once gameOver() returns (isRoundActive becomes false).
+        while (window.isOpen() && isRoundActive) {
             Event event;
             while (window.pollEvent(event)) {
                 if (event.type == sf::Event::Closed) {
@@ -173,14 +173,14 @@ void Game::run() {
 
             window.clear(Color::White);
             Tile::draw();
-            KEY::draw();
+            KeyboardKey::draw();
             window.display();
             if (!isLost && !isWon) {
                 Tile::update();
             }
             else {
-                gameOver(flag);
-                flag = false;
+                gameOver(isRoundActive);
+                isRoundActive = false;
             }
         }
     }

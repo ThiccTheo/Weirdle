@@ -7,6 +7,6 @@ public:
 	static Font comfortaa;
 	static void load();
 	static Texture tileTexture;
-	static Texture lengthPromptTexture;
+	static Texture lengthArrowsTexture;
 private:
 };

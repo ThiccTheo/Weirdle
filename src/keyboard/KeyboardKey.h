@@ -2,14 +2,14 @@
 #include "../../vendor/Vendor.h"
 #include "../game/Common.h"
 
-class KEY {
+class KeyboardKey {
 public:
 	char letter;
 	RectangleShape box;
-	static vector<KEY> keyVector;
+	static vector<KeyboardKey> keys;
 	static void init();
 	static void draw();
 private:
-	KEY(int value);
+	KeyboardKey(int value);
 	Text text;
 };

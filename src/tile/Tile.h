@@ -7,19 +7,19 @@ public:
 	static void init();
 	static void draw();
 	static void update();
-	static const int size;
-	static int guesses;
+	static const int SIZE;
+	static int guessCount;
 	static string hiddenWord;
 private:
-	int index;
+	int letterIndex;
 	Sprite sprite;
 	Text letter;
-	static vector<Tile> v_tile;
-	static int currentY;
-	static int currentX;
+	static vector<Tile> tiles;
+	static int currentRow;
+	static int currentColumn;
 	static char currentKey;
-	static bool checkValidity();
+	static bool isGuessInWordList();
 	Tile(int x, int y);
-	static string addedWord;
+	static string currentGuess;
 	static void showError();
 };

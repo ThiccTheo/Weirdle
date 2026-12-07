@@ -2,23 +2,23 @@
 #include "../game/Game.h"
 #include "../resource/Resource.h"
 #include "../data/Data.h"
-#include "../keyboard/Keyboard.h"
+#include "../keyboard/KeyboardKey.h"
 
-vector<Tile> Tile::v_tile;
-const int Tile::size = 60;
+vector<Tile> Tile::tiles;
+const int Tile::SIZE = 60;
 string Tile::hiddenWord = "";
-int Tile::currentX = 0;
-int Tile::currentY = 0;
+int Tile::currentColumn = 0;
+int Tile::currentRow = 0;
 // FIX: removed keyDelay and keyCounter (the frame counter that made held keys repeat). Keys now go through Game::isKeyJustPressed().
 char Tile::currentKey = ' ';
-int Tile::guesses = 0;
-string Tile::addedWord;
+int Tile::guessCount = 0;
+string Tile::currentGuess;
 
 Tile::Tile(int x, int y) {
 	sprite.setTexture(Resource::tileTexture);
 	sprite.setTextureRect(IntRect(0, 0, 60, 60));
-	x *= size;
-	y *= size;
+	x *= SIZE;
+	y *= SIZE;
 	sprite.setPosition(static_cast<float>(x + (Game::window.getSize().x / 2 - Game::wordLength * 30)), static_cast<float>(y));
 	letter.setFont(Resource::comfortaa);
 	letter.setFillColor(Color::Black);
@@ -27,28 +27,28 @@ Tile::Tile(int x, int y) {
 }
 
 void Tile::init() {
-	if (v_tile.size() > 0) {
-		v_tile.clear();
+	if (tiles.size() > 0) {
+		tiles.clear();
 	}
-	currentX = 0;
-	currentY = 0;
+	currentColumn = 0;
+	currentRow = 0;
 	hiddenWord = "";
 	currentKey = ' ';
-	guesses = 0;
-	addedWord = "";
+	guessCount = 0;
+	currentGuess = "";
 
 	for (int i = 0; i < Game::wordLength + 1; i++) {
 		for (int j = 0; j < Game::wordLength; j++) {
-			v_tile.push_back(Tile(j, i));
+			tiles.push_back(Tile(j, i));
 		}
 	}
 	hiddenWord = Data::words[Game::wordLength - 1][rand() % Data::words[Game::wordLength-1].size()];
 }
 
 void Tile::draw() {
-	for (size_t i = 0; i < v_tile.size(); i++) {
-		Game::window.draw(v_tile[i].sprite);
-		Game::window.draw(v_tile[i].letter);
+	for (size_t i = 0; i < tiles.size(); i++) {
+		Game::window.draw(tiles[i].sprite);
+		Game::window.draw(tiles[i].letter);
 	}
 }
 
@@ -59,10 +59,10 @@ void Tile::update() {
 	for (int i = Keyboard::A; i <= Keyboard::Z; i++) {
 		if (Game::isKeyJustPressed(static_cast<Keyboard::Key>(i))) {
 			currentKey = i + 65;
-			if (currentX < Game::wordLength) {
-				v_tile[currentX + (currentY * Game::wordLength)].letter.setString(currentKey);
-				v_tile[currentX + (currentY * Game::wordLength)].index = i;
-				currentX++;
+			if (currentColumn < Game::wordLength) {
+				tiles[currentColumn + (currentRow * Game::wordLength)].letter.setString(currentKey);
+				tiles[currentColumn + (currentRow * Game::wordLength)].letterIndex = i;
+				currentColumn++;
 			}
 			break;
 		}
@@ -74,10 +74,10 @@ void Tile::update() {
 		keyCounter = 0;
 	}*/
 
-	if (Game::isKeyJustPressed(Keyboard::Enter) && currentX >= Game::wordLength) {
-		if (checkValidity()) {
+	if (Game::isKeyJustPressed(Keyboard::Enter) && currentColumn >= Game::wordLength) {
+		if (isGuessInWordList()) {
 			string hidden = hiddenWord;
-			string input = addedWord;
+			string input = currentGuess;
 
 			//greens
 			for (int i = 0; i < Game::wordLength; i++) {
@@ -102,40 +102,40 @@ void Tile::update() {
 
 			//coloring
 			for (int i = 0; i < Game::wordLength; i++) {
-				auto& tile = v_tile[i + (currentY * Game::wordLength)];
+				auto& tile = tiles[i + (currentRow * Game::wordLength)];
 				if (input[i] == '%') {
 					tile.sprite.setTextureRect(IntRect(180, 0, 60, 60));
-					KEY::keyVector[tile.index].box.setFillColor(Color(106, 170, 100));
+					KeyboardKey::keys[tile.letterIndex].box.setFillColor(Color(106, 170, 100));
 				}
 				else if (input[i] == '&') {
 					tile.sprite.setTextureRect(IntRect(120, 0, 60, 60));
-					if (KEY::keyVector[tile.index].box.getFillColor() != Color(106, 170, 100)) {
-						KEY::keyVector[tile.index].box.setFillColor(Color(201, 180, 104));
+					if (KeyboardKey::keys[tile.letterIndex].box.getFillColor() != Color(106, 170, 100)) {
+						KeyboardKey::keys[tile.letterIndex].box.setFillColor(Color(201, 180, 104));
 					}
 				}
 				else {
 					tile.sprite.setTextureRect(IntRect(60, 0, 60, 60));
-					if (KEY::keyVector[tile.index].box.getFillColor() != Color(106, 170, 100) && KEY::keyVector[tile.index].box.getFillColor() != Color(201, 180, 104)) {
-						KEY::keyVector[tile.index].box.setFillColor(Color(120, 124, 126));
+					if (KeyboardKey::keys[tile.letterIndex].box.getFillColor() != Color(106, 170, 100) && KeyboardKey::keys[tile.letterIndex].box.getFillColor() != Color(201, 180, 104)) {
+						KeyboardKey::keys[tile.letterIndex].box.setFillColor(Color(120, 124, 126));
 					}
 				}
 			}
 
-			if (addedWord == hiddenWord) {
+			if (currentGuess == hiddenWord) {
 				Game::isWon = true;
 			}
 
-			if (currentY < Game::wordLength) {
-				currentY++;
-				currentX = 0;
-				guesses++;
+			if (currentRow < Game::wordLength) {
+				currentRow++;
+				currentColumn = 0;
+				guessCount++;
 			}
 			else {
-				guesses++;
-				if (addedWord == hiddenWord) {
+				guessCount++;
+				if (currentGuess == hiddenWord) {
 					Game::isWon = true;
 				}
-				else if (addedWord != hiddenWord) {
+				else if (currentGuess != hiddenWord) {
 					Game::isLost = true;
 				}
 			}
@@ -146,24 +146,24 @@ void Tile::update() {
 	}
 
 	if (Game::isKeyJustPressed(Keyboard::Backspace)) {
-		if (currentX > Game::wordLength) {
-			currentX = Game::wordLength;
+		if (currentColumn > Game::wordLength) {
+			currentColumn = Game::wordLength;
 		}
-		if (currentX > 0) {
-			currentX--;
+		if (currentColumn > 0) {
+			currentColumn--;
 		}
-		v_tile[currentX + (currentY * Game::wordLength)].letter.setString(' ');
+		tiles[currentColumn + (currentRow * Game::wordLength)].letter.setString(' ');
 	}
 }
 
-bool Tile::checkValidity() {
-	addedWord = "";
+bool Tile::isGuessInWordList() {
+	currentGuess = "";
 	for (int i = 0; i < Game::wordLength; i++) {
-		addedWord += v_tile[i + (currentY * Game::wordLength)].letter.getString();
+		currentGuess += tiles[i + (currentRow * Game::wordLength)].letter.getString();
 	}
 	
 	for (size_t i = 0; i < Data::words[Game::wordLength - 1].size(); i++) {
-		if (addedWord == Data::words[Game::wordLength - 1][i]) {
+		if (currentGuess == Data::words[Game::wordLength - 1][i]) {
 			return true;
 		}
 	}
@@ -181,12 +181,12 @@ void Tile::showError() {
 			}
 		}
 		for (size_t i = 0; i < Game::wordLength; i++) {
-			v_tile[i + (currentY * Game::wordLength)].sprite.setTextureRect(IntRect(240, 0, 60, 60));
+			tiles[i + (currentRow * Game::wordLength)].sprite.setTextureRect(IntRect(240, 0, 60, 60));
 		}
 		draw();
 		Game::window.display();
 	}
 	for (size_t i = 0; i < Game::wordLength; i++) {
-		v_tile[i + (currentY * Game::wordLength)].sprite.setTextureRect(IntRect(0, 0, 60, 60));
+		tiles[i + (currentRow * Game::wordLength)].sprite.setTextureRect(IntRect(0, 0, 60, 60));
 	}
 }
