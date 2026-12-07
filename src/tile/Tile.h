@@ -18,8 +18,6 @@ private:
 	static int currentY;
 	static int currentX;
 	static char currentKey;
-	static int keyCounter;
-	static const int keyDelay;
 	static bool checkValidity();
 	Tile(int x, int y);
 	static string addedWord;

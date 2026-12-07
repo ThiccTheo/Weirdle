@@ -9,8 +9,7 @@ const int Tile::size = 60;
 string Tile::hiddenWord = "";
 int Tile::currentX = 0;
 int Tile::currentY = 0;
-const int Tile::keyDelay = 8;
-int Tile::keyCounter = 8;
+// FIX: removed keyDelay and keyCounter (the frame counter that made held keys repeat). Keys now go through Game::isKeyJustPressed().
 char Tile::currentKey = ' ';
 int Tile::guesses = 0;
 string Tile::addedWord;
@@ -56,11 +55,10 @@ void Tile::draw() {
 //ASCII VALUE: A = 65, Z = 90
 //Get letter and add 65 to find the char equivalent
 void Tile::update() {
-	keyCounter++;
+	// FIX: letters, Enter and Backspace use Game::isKeyJustPressed() so a held key counts once, and only while the window is focused.
 	for (int i = Keyboard::A; i <= Keyboard::Z; i++) {
-		if (keyCounter >= keyDelay && Keyboard::isKeyPressed(static_cast<Keyboard::Key>(i))) {
+		if (Game::isKeyJustPressed(static_cast<Keyboard::Key>(i))) {
 			currentKey = i + 65;
-			keyCounter = 0;
 			if (currentX < Game::wordLength) {
 				v_tile[currentX + (currentY * Game::wordLength)].letter.setString(currentKey);
 				v_tile[currentX + (currentY * Game::wordLength)].index = i;
@@ -76,7 +74,7 @@ void Tile::update() {
 		keyCounter = 0;
 	}*/
 
-	if (keyCounter >= keyDelay && currentX >= Game::wordLength && Keyboard::isKeyPressed(Keyboard::Enter)) {
+	if (Game::isKeyJustPressed(Keyboard::Enter) && currentX >= Game::wordLength) {
 		if (checkValidity()) {
 			string hidden = hiddenWord;
 			string input = addedWord;
@@ -130,7 +128,6 @@ void Tile::update() {
 			if (currentY < Game::wordLength) {
 				currentY++;
 				currentX = 0;
-				keyCounter = 0;
 				guesses++;
 			}
 			else {
@@ -148,7 +145,7 @@ void Tile::update() {
 		}
 	}
 
-	if (keyCounter >= keyDelay && Keyboard::isKeyPressed(Keyboard::Backspace)) {
+	if (Game::isKeyJustPressed(Keyboard::Backspace)) {
 		if (currentX > Game::wordLength) {
 			currentX = Game::wordLength;
 		}
@@ -156,7 +153,6 @@ void Tile::update() {
 			currentX--;
 		}
 		v_tile[currentX + (currentY * Game::wordLength)].letter.setString(' ');
-		keyCounter = 0;
 	}
 }
 
@@ -175,7 +171,15 @@ bool Tile::checkValidity() {
 }
 
 void Tile::showError() {
-	while (!(Keyboard::isKeyPressed(Keyboard::Backspace))) {
+	// FIX: Backspace only counts while the window is focused, and the loop ends if the window is closed.
+	while (!(Keyboard::isKeyPressed(Keyboard::Backspace) && Game::window.hasFocus()) && Game::window.isOpen()) {
+		// FIX: handle window events so Windows doesn't mark the game "Not Responding" and the close button works.
+		Event event;
+		while (Game::window.pollEvent(event)) {
+			if (event.type == Event::Closed) {
+				Game::window.close();
+			}
+		}
 		for (size_t i = 0; i < Game::wordLength; i++) {
 			v_tile[i + (currentY * Game::wordLength)].sprite.setTextureRect(IntRect(240, 0, 60, 60));
 		}
