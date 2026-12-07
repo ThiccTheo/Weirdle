@@ -38,7 +38,7 @@ Scoring is two passes, so repeated letters color correctly: exact matches go gre
 **Build:** needs Visual Studio 2022 with the **Desktop development with C++** workload. SFML 2.5.1 is already in `vendor/SFML`, so there's nothing else to install.
 
 1. Open `Weirdle.sln`.
-2. Pick **Release | x64** and build. It writes `Weirdle.exe` to the repo root.
+2. Pick **Release | x64** and build. The exe lands in `build\Release\` with a copy of `assets\` next to it, so you can run it from there or with F5.
 
 Or from a Developer Command Prompt:
 
@@ -46,7 +46,7 @@ Or from a Developer Command Prompt:
 msbuild Weirdle.sln -p:Configuration=Release -p:Platform=x64
 ```
 
-**Debug** builds go to `build\Debug\`. Run them from Visual Studio (F5), which starts them in the repo root so they can find `assets/`.
+**Debug** works the same way, in `build\Debug\`. Building never touches the `Weirdle.exe` in the repo root; that's a committed copy of a Release build.
 
 ## Using it
 
