@@ -4,9 +4,10 @@
 
 class Resource {
 public:
-	static Font comfortaa;
-	static void load();
-	static Texture tileTexture;
-	static Texture lengthArrowsTexture;
+    static Font comfortaa;
+    static void load();
+    static Texture tileTexture;
+    static Texture lengthArrowsTexture;
+
 private:
 };

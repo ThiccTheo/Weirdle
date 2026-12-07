@@ -19,7 +19,8 @@ void Game::init() {
 void Game::selectWordLength() {
     Sprite arrows;
     arrows.setTexture(Resource::lengthArrowsTexture);
-    // FIX: removed the keyCount frame counter; arrows now use isKeyJustPressed() so holding one moves the length by 1, not 1 every 8 frames.
+    // FIX: removed the keyCount frame counter; arrows now use isKeyJustPressed() so holding one moves the length by 1,
+    // not 1 every 8 frames.
     int selectedLength = 3;
     Text lengthText;
     Text titleText;
@@ -57,8 +58,7 @@ void Game::selectWordLength() {
         lengthText.setString(to_string(selectedLength));
         if (lengthText.getString() != "10") {
             lengthText.setPosition(130.f, 140.f);
-        }
-        else {
+        } else {
             lengthText.setPosition(122.f, 140.f);
         }
         window.draw(lengthText);
@@ -66,15 +66,15 @@ void Game::selectWordLength() {
 
         if (isKeyJustPressed(Keyboard::Left) && selectedLength > Data::MIN_WORD_LENGTH) {
             selectedLength--;
-        }
-        else if (isKeyJustPressed(Keyboard::Right) && selectedLength < Data::MAX_WORD_LENGTH) {
+        } else if (isKeyJustPressed(Keyboard::Right) && selectedLength < Data::MAX_WORD_LENGTH) {
             selectedLength++;
         }
     }
 
     Game::wordLength = selectedLength;
     View view;
-    window.setSize(Vector2u(static_cast<unsigned int>(Data::MAX_WORD_LENGTH * Tile::SIZE), static_cast<unsigned int>((Game::wordLength * Tile::SIZE) + Tile::SIZE) + 120));
+    window.setSize(Vector2u(static_cast<unsigned int>(Data::MAX_WORD_LENGTH * Tile::SIZE),
+                            static_cast<unsigned int>((Game::wordLength * Tile::SIZE) + Tile::SIZE) + 120));
     view = window.getView();
     view.setCenter(window.getSize().x / 2.f, window.getSize().y / 2.f);
     view.setSize(static_cast<float>(window.getSize().x), static_cast<float>(window.getSize().y));
@@ -105,7 +105,7 @@ void Game::gameOver(bool showScreen) {
         loseText.setCharacterSize(40);
         loseText.setString(" WORD WAS");
         loseText.setPosition(23.f, 0.f);
-        
+
         Text wordText;
         wordText.setFont(Resource::comfortaa);
         wordText.setFillColor(Color::Red);
@@ -122,7 +122,7 @@ void Game::gameOver(bool showScreen) {
         continueText.setFillColor(Color::Black);
         continueText.setString("PLAY AGAIN?\n    (SPACE)");
         continueText.setPosition(50.f, 85.f);
-       
+
         // FIX: Space only counts while the window is focused, and the loop ends if the window is closed.
         while (!(Keyboard::isKeyPressed(Keyboard::Space) && window.hasFocus()) && window.isOpen()) {
             // FIX: handle window events so Windows doesn't mark the game "Not Responding" and the close button works.
@@ -136,8 +136,7 @@ void Game::gameOver(bool showScreen) {
             window.clear(Color::White);
             if (isWon) {
                 window.draw(winText);
-            }
-            else if (isLost) {
+            } else if (isLost) {
                 window.draw(loseText);
                 window.draw(wordText);
             }
@@ -177,8 +176,7 @@ void Game::run() {
             window.display();
             if (!isLost && !isWon) {
                 Tile::update();
-            }
-            else {
+            } else {
                 gameOver(isRoundActive);
                 isRoundActive = false;
             }
