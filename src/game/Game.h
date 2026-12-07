@@ -14,4 +14,5 @@ public:
 	static bool isWon;
 	static bool isLost;
 	static void gameOver(bool flag);
+	static bool isKeyJustPressed(Keyboard::Key key); // FIX: added, see Game.cpp
 };

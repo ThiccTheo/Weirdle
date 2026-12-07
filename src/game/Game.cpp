@@ -19,7 +19,7 @@ void Game::init() {
 void Game::getWordLength() {
     Sprite prompt;
     prompt.setTexture(Resource::lengthPromptTexture);
-    int keyCount = 8;
+    // FIX: removed the keyCount frame counter; arrows now use isKeyJustPressed() so holding one moves the length by 1, not 1 every 8 frames.
     int temp = 3;
     Text lengthTxt;
     Text title;
@@ -40,7 +40,16 @@ void Game::getWordLength() {
     title.setPosition(10.f, 0.f);
     selectTxt.setPosition(24.f, 82.f);
 
-    while (!(Keyboard::isKeyPressed(Keyboard::Enter)) && window.isOpen()) {
+    // FIX: Enter only counts while the window is focused.
+    while (!(Keyboard::isKeyPressed(Keyboard::Enter) && window.hasFocus()) && window.isOpen()) {
+        // FIX: handle window events so Windows doesn't mark the game "Not Responding" and the close button works.
+        Event event;
+        while (window.pollEvent(event)) {
+            if (event.type == Event::Closed) {
+                window.close();
+            }
+        }
+
         window.clear(Color::White);
         window.draw(selectTxt);
         window.draw(title);
@@ -55,14 +64,11 @@ void Game::getWordLength() {
         window.draw(lengthTxt);
         window.display();
 
-        keyCount++;
-        if (temp > Data::MIN_WORD_LENGTH && keyCount >= 8 && Keyboard::isKeyPressed(Keyboard::Left)) {
+        if (isKeyJustPressed(Keyboard::Left) && temp > Data::MIN_WORD_LENGTH) {
             temp--;
-            keyCount = 0;
         }
-        else if (temp < Data::MAX_WORD_LENGTH && keyCount >= 8 && Keyboard::isKeyPressed(Keyboard::Right)) {
+        else if (isKeyJustPressed(Keyboard::Right) && temp < Data::MAX_WORD_LENGTH) {
             temp++;
-            keyCount = 0;
         }
     }
 
@@ -117,7 +123,16 @@ void Game::gameOver(bool flag) {
         continueText.setString("PLAY AGAIN?\n    (SPACE)");
         continueText.setPosition(50.f, 85.f);
        
-        while (!(Keyboard::isKeyPressed(Keyboard::Space))) {
+        // FIX: Space only counts while the window is focused, and the loop ends if the window is closed.
+        while (!(Keyboard::isKeyPressed(Keyboard::Space) && window.hasFocus()) && window.isOpen()) {
+            // FIX: handle window events so Windows doesn't mark the game "Not Responding" and the close button works.
+            Event event;
+            while (window.pollEvent(event)) {
+                if (event.type == Event::Closed) {
+                    window.close();
+                }
+            }
+
             window.clear(Color::White);
             if (isWon) {
                 window.draw(winText);
@@ -129,38 +144,55 @@ void Game::gameOver(bool flag) {
             window.draw(continueText);
             window.display();
         }
-        run();
+        // FIX: no longer calls run() here. That started a new game inside the old one, stacking up every round.
+        // run() now loops back to the word length screen itself.
     }
 }
 
 void Game::run() {
-    cout << "\033[H\033[J";
-    getWordLength();
-
-    Tile::init();
-    KEY::init();
-    isLost = false;
-    isWon = false;
-
-    bool flag = true;
+    // FIX: each round now runs inside this outer loop, so "play again" starts a fresh round here
+    // instead of gameOver() calling run() again.
     while (window.isOpen()) {
-        Event event;
-        while (window.pollEvent(event)) {
-            if (event.type == sf::Event::Closed) {
-                window.close();
+        cout << "\033[H\033[J";
+        getWordLength();
+
+        Tile::init();
+        KEY::init();
+        isLost = false;
+        isWon = false;
+
+        bool flag = true;
+        // FIX: the round ends once gameOver() returns (flag becomes false).
+        while (window.isOpen() && flag) {
+            Event event;
+            while (window.pollEvent(event)) {
+                if (event.type == sf::Event::Closed) {
+                    window.close();
+                }
+            }
+
+            window.clear(Color::White);
+            Tile::draw();
+            KEY::draw();
+            window.display();
+            if (!isLost && !isWon) {
+                Tile::update();
+            }
+            else {
+                gameOver(flag);
+                flag = false;
             }
         }
-
-        window.clear(Color::White);
-        Tile::draw();
-        KEY::draw();
-        window.display();
-        if (!isLost && !isWon) {
-            Tile::update();
-        }
-        else {
-            gameOver(flag);
-            flag = false;
-        }
     }
+}
+
+// FIX: added. True only on the frame a key goes down, and only while the window is focused.
+// Before, keys were read with Keyboard::isKeyPressed() plus a frame counter, so holding a key repeated it,
+// and keys typed into other apps counted too.
+bool Game::isKeyJustPressed(Keyboard::Key key) {
+    static bool wasDown[Keyboard::KeyCount] = {};
+    bool isDown = window.hasFocus() && Keyboard::isKeyPressed(key);
+    bool justPressed = isDown && !wasDown[key];
+    wasDown[key] = isDown;
+    return justPressed;
 }
