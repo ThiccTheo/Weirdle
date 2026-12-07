@@ -361,3 +361,9 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# Build output (Release writes Weirdle.exe to the repo root, which is committed)
+build/
+*.pdb
+*.ilk
+# SFML debug DLLs used by Debug builds
+!vendor/SFML/bin/
