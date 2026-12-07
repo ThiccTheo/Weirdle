@@ -2,7 +2,7 @@
 #include "../data/Data.h"
 #include "../resource/Resource.h"
 
-int main(){
+int main() {
     if (Data::init("src/data/words.txt")) {
         srand(static_cast<unsigned int>(time(NULL)));
         Game::init();

@@ -15,8 +15,8 @@ KeyboardKey::KeyboardKey(int value) {
     box.setOutlineThickness(2.f);
     box.setFillColor(Color::White);
 }
-//ASCII VALUE: A = 65, Z = 90
-//Get letter and add 65 to find the char equivalent
+// ASCII VALUE: A = 65, Z = 90
+// Get letter and add 65 to find the char equivalent
 
 void KeyboardKey::init() {
     if (keys.size() > 0) {
@@ -25,10 +25,11 @@ void KeyboardKey::init() {
     for (int i = 0; i <= 25; i++) {
         keys.push_back(i);
         if (i < 13) {
-            keys[i].box.setPosition(static_cast<float>(Game::window.getSize().x / 2.f - 260.f + (i * 40)), Game::window.getSize().y - 100.f);
-        }
-        else {
-            keys[i].box.setPosition(static_cast<float>(Game::window.getSize().x / 2.f - 260.f + ((i - 13) * 40.f)), Game::window.getSize().y - 50.f);
+            keys[i].box.setPosition(static_cast<float>(Game::window.getSize().x / 2.f - 260.f + (i * 40)),
+                                    Game::window.getSize().y - 100.f);
+        } else {
+            keys[i].box.setPosition(static_cast<float>(Game::window.getSize().x / 2.f - 260.f + ((i - 13) * 40.f)),
+                                    Game::window.getSize().y - 50.f);
         }
         keys[i].text.setPosition(keys[i].box.getPosition().x + 5.f, keys[i].box.getPosition().y);
     }
