@@ -5,7 +5,7 @@ Texture Resource::tileTexture;
 Texture Resource::lengthArrowsTexture;
 
 void Resource::load() {
-    comfortaa.loadFromFile("src/resource/comfortaa.ttf");
-    tileTexture.loadFromFile("src/resource/tile_sheet.png");
-    lengthArrowsTexture.loadFromFile("src/resource/length_arrows.png");
+    comfortaa.loadFromFile("assets/comfortaa.ttf");
+    tileTexture.loadFromFile("assets/tile_sheet.png");
+    lengthArrowsTexture.loadFromFile("assets/length_arrows.png");
 }
