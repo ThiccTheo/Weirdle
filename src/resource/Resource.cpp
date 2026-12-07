@@ -2,10 +2,10 @@
 
 Font Resource::comfortaa;
 Texture Resource::tileTexture;
-Texture Resource::lengthPromptTexture;
+Texture Resource::lengthArrowsTexture;
 
 void Resource::load() {
 	comfortaa.loadFromFile("src/resource/comfortaa.ttf");
-	tileTexture.loadFromFile("src/resource/spritesheet.png");
-	lengthPromptTexture.loadFromFile("src/resource/lengthPrompt.png");
+	tileTexture.loadFromFile("src/resource/tile_sheet.png");
+	lengthArrowsTexture.loadFromFile("src/resource/length_arrows.png");
 }
