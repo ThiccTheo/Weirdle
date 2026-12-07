@@ -361,7 +361,7 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
-# Build output (Release writes Weirdle.exe to the repo root, which is committed)
+# Build output (Debug and Release both build into build/; the root Weirdle.exe is a committed copy)
 build/
 *.pdb
 *.ilk
