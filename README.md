@@ -93,7 +93,7 @@ Every word in a group is equally likely to be the answer. If a file in `assets/`
 ## Known limitations
 
 - **The prebuilt game is older than the source.** `Weirdle.exe` hasn't been rebuilt since the latest fixes, so it still has the problems below. A version you [build from source](#build-from-source) doesn't.
-  - In the 7- to 10-letter groups, words past the 32,768th can be guessed but are never the answer. Some 5- and 6-letter words come up more often than others.
+  - In the 7- to 10-letter groups, words past the 32,768th can be guessed but are never the answer. In the 3- to 6-letter groups, some words come up more often than others.
   - If `words.txt` is missing, the game closes without an error. If the font or an image is missing, it runs with those parts missing.
   - The window doesn't respond for 2 seconds after each round.
 - **Windows only.** The project file, prebuilt game and bundled libraries are all for 64-bit Windows.
