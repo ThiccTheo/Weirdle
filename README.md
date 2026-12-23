@@ -6,7 +6,7 @@
 ![Visual Studio 2022](https://img.shields.io/badge/Visual_Studio-2022-5C2D91)
 ![Platform: Windows x64](https://img.shields.io/badge/Platform-Windows_x64-0078D4)
 
-**Wordle, but the word can be 3 to 10 letters long and the word list has 190,704 words.**
+**Wordle, but the word can be 3 to 10 letters long and the word list has 190,707 words.**
 
 ![Three solved Weirdle boards: a 5-letter word in 4 guesses, a 7-letter word in 4, and a 10-letter word in 3](images/hero.png)
 
@@ -54,7 +54,7 @@ Guess the hidden word. You get one more guess than the word has letters, so a 5-
 | <kbd>Backspace</kbd> | Delete a letter |
 | <kbd>Space</kbd> | Play again after a round |
 
-A guess has to be in the word list. If it isn't, the row is outlined in red until you press <kbd>Backspace</kbd>, and it doesn't use up a guess.
+A guess has to be in the word list. If it isn't, the row is outlined in red until you press <kbd>Backspace</kbd>, and it doesn't use up a guess. When a round ends, the final board stays up for 2 seconds before the result screen.
 
 <img src="images/invalid.png" width="360" alt="A 6-letter board with QWZXJK typed in the second row, outlined in red">
 <br>
@@ -82,10 +82,9 @@ The result is `build\Release\Weirdle.exe`, with a copy of `assets/` next to it. 
 
 | Length | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|
-| Words you can guess | 1,292 | 5,454 | 12,478 | 22,157 | 32,906 | 40,161 | 40,727 | 35,529 |
-| Possible answers | 1,292 | 5,454 | 12,478 | 22,157 | 32,143 | 32,768 | 32,768 | 32,768 |
+| Words | 1,292 | 5,454 | 12,478 | 22,157 | 32,909 | 40,161 | 40,727 | 35,529 |
 
-The two rows differ for longer words because of a [random number limit](#known-limitations).
+Every word in a group is equally likely to be the answer. If a file in `assets/` can't be loaded, the game shows an error and closes. The prebuilt game is older and does neither yet; see [Known limitations](#known-limitations).
 
 **Coloring.** Each guess is scored in two passes so that repeated letters come out right. The first pass marks exact matches green and uses up those letters of the answer. The second marks a remaining letter yellow only if the answer still has an unused copy. For example, if the answer is CRANE and you guess EERIE, the last E turns green and the other two turn gray, because CRANE has only one E.
 
@@ -93,13 +92,13 @@ The two rows differ for longer words because of a [random number limit](#known-l
 
 ## Known limitations
 
-- **Some long words are never the answer.** The game picks answers with `rand()`, which only goes up to 32,767 on Windows. In the 7- to 10-letter groups, words past that point in the alphabetical list can be guessed but never chosen. For example, no 9-letter answer comes after SLUICIEST.
-- **Some answers are likelier than others.** The values from `rand()` don't divide evenly among the words, so roughly the first half of the 6-letter words come up twice as often as the rest, and roughly the first 60% of the 5-letter words come up 1.5 times as often. The list also contains 625 of the 7-letter words twice, which doubles their chances.
+- **The prebuilt game is older than the source.** `Weirdle.exe` hasn't been rebuilt since the latest fixes, so it still has the problems below. A version you [build from source](#build-from-source) doesn't.
+  - In the 7- to 10-letter groups, words past the 32,768th can be guessed but are never the answer. Some 5- and 6-letter words come up more often than others.
+  - If `words.txt` is missing, the game closes without an error. If the font or an image is missing, it runs with those parts missing.
+  - The window doesn't respond for 2 seconds after each round.
 - **Windows only.** The project file, prebuilt game and bundled libraries are all for 64-bit Windows.
-- **No error messages for missing files.** Without `words.txt` the game closes immediately, and without the font or images it runs with those parts missing.
 - **Keyboard only.** You can't click the on-screen keyboard.
 - **No stats or streaks.**
-- **A 2-second freeze after each round.** The window doesn't respond until the result screen appears.
 
 ## Repository layout
 
@@ -112,21 +111,21 @@ src/
   keyboard/    on-screen keyboard
   resource/    loads the font and images
   tile/        board, guess checking and coloring
-vendor/        SFML 2.5.1 headers, libraries and debug DLLs
+vendor/        SFML 2.5.1 headers, libraries, debug DLLs and licenses
 Weirdle.exe    prebuilt game (Release, x64)
 Weirdle.sln    Visual Studio solution
 ```
 
 ## Credits
 
-Weirdle was written by Theo Lee and Luke Rogez in 2022, before AI coding tools. In 2026, Theo used Claude to get it building again, fix bugs (marked `// FIX:` in the code), rename and reformat code, reorganize files, remove stray text from the word list, and write these docs.
+Weirdle was written by Theo Lee and Luke Rogez in 2022, before AI coding tools. In 2026, Theo used Claude to get it building again, fix bugs (marked `// FIX:` in the code), rename and reformat code, reorganize files, clean up the word list, and write these docs.
 
 The word list was put together by hand from online word lists, one length at a time. The tile sheet and arrow images are ours.
 
 Weirdle is built on:
 
 - [SFML 2.5.1](https://www.sfml-dev.org/) by Laurent Gomila and contributors, under the [zlib license](vendor/SFML/license.md).
-- [FreeType](https://freetype.org/), which SFML uses to draw text. Portions of this software are copyright © 2014 The FreeType Project (https://freetype.org). All rights reserved.
+- [FreeType](https://freetype.org/), which SFML uses to draw text, under the [FreeType License](vendor/SFML/FTL.TXT). Portions of this software are copyright © 2014 The FreeType Project (https://freetype.org). All rights reserved.
 - [Comfortaa](https://github.com/alexeiva/comfortaa) by Johan Aakerlund and the Comfortaa Project Authors, under the [SIL Open Font License 1.1](assets/OFL.txt).
 
 ## License
