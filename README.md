@@ -1,112 +1,134 @@
 # Weirdle
 
-**Wordle, but the word can be 3 to 10 letters long and the dictionary has 191,329 words.**
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+![C++14](https://img.shields.io/badge/C%2B%2B-14-00599C)
+![SFML 2.5.1](https://img.shields.io/badge/SFML-2.5.1-8CC445)
+![Visual Studio 2022](https://img.shields.io/badge/Visual_Studio-2022-5C2D91)
+![Platform: Windows x64](https://img.shields.io/badge/Platform-Windows_x64-0078D4)
 
-![Three finished Weirdle boards: a 5-letter word solved in 4 guesses, a 7-letter word in 4, and a 10-letter word in 3](images/hero.png)
+**Wordle, but the word can be 3 to 10 letters long and the word list has 190,704 words.**
 
-A Wordle clone in C++ and SFML. We made it while Wordle was blowing up and wanted one with more to it: you pick the word length, and the answer can be any word in the list, including plenty you've never heard of (and a few that are barely words).
+![Three solved Weirdle boards: a 5-letter word in 4 guesses, a 7-letter word in 4, and a 10-letter word in 3](images/hero.png)
+
+Weirdle is a Wordle clone written in C++ with SFML, a graphics and window library. We made it while Wordle was blowing up and wanted one with more to it. You pick the word length, and answers come from the same huge list that guesses are checked against, so expect plenty of words you've never heard of (and a few that are barely words).
 
 <table>
   <tr>
     <td><img src="images/demo.gif" height="240" alt="A 5-letter round: CRANE, LOUIS and PULKS narrow it down, then BUHLS turns all green"></td>
-    <td><img src="images/picker.png" height="240" alt="Start screen: WEIRDLE title, SELECT WORD LENGTH, and red arrows around the number 7"></td>
+    <td><img src="images/picker.png" height="240" alt="Start screen: WEIRDLE title, SELECT WORD LENGTH (ARROW KEYS), and red arrows on either side of the number 7"></td>
     <td><img src="images/lose.png" height="240" alt="Loss screen: WORD WAS DZO, PLAY AGAIN? (SPACE)"></td>
   </tr>
   <tr>
     <td>A 5-letter round</td>
-    <td>Pick 3 to 10 letters</td>
+    <td>Picking a length from 3 to 10</td>
     <td>Out of guesses</td>
   </tr>
 </table>
 
-## How it works
+## Play
 
-On launch the game reads `assets/words.txt` into one bucket per word length. Pick a length and it draws a random answer from that bucket; every guess has to be in the same bucket. You get one more guess than the word has letters.
+You need 64-bit Windows.
 
-Words per length:
+1. Clone this repository, or choose **Code → Download ZIP** and extract it.
+2. Double-click `Weirdle.exe` in the root folder. Keep it next to `assets/`, which it loads its files from.
 
-| Length | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
-|---|---|---|---|---|---|---|---|---|
-| Words | 1,292 | 5,454 | 12,478 | 22,157 | 33,531 | 40,161 | 40,727 | 35,529 |
+> [!NOTE]
+> - If Windows says `MSVCP140.dll`, `VCRUNTIME140.dll` or `VCRUNTIME140_1.dll` is missing, install the [Microsoft Visual C++ Redistributable (x64)](https://aka.ms/vc14/vc_redist.x64.exe).
+> - Windows may warn that the app is unrecognized, because it isn't signed. To run it anyway, click **More info → Run anyway**.
 
-Scoring is two passes, so repeated letters color correctly: exact matches go green first and are used up, then leftover letters go yellow only if an unused copy is still in the answer. The on-screen keyboard keeps the best color each letter has earned.
+## How to play
 
-## Run it
+Guess the hidden word. You get one more guess than the word has letters, so a 5-letter word gives you 6. After each guess, the tiles change color:
 
-**Play (Windows, 64-bit):** clone or download the repo, then double-click `Weirdle.exe` in the root folder. It loads its files from `assets/`, so keep it next to that folder.
+| Color | Meaning |
+|---|---|
+| Green | Right letter, right spot |
+| Yellow | In the word, but in a different spot |
+| Gray | Not in the word, or every copy of it is already accounted for |
 
-> If Windows says `VCRUNTIME140.dll` or `MSVCP140.dll` is missing, install the [Microsoft Visual C++ Redistributable (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe). Windows may also warn that the exe is unrecognized, since it isn't signed; click **More info → Run anyway**.
+| Key | Action |
+|---|---|
+| <kbd>←</kbd> <kbd>→</kbd> | Change the word length |
+| <kbd>Enter</kbd> | Start the round, or submit a guess |
+| <kbd>A</kbd>–<kbd>Z</kbd> | Type a letter |
+| <kbd>Backspace</kbd> | Delete a letter |
+| <kbd>Space</kbd> | Play again after a round |
 
-**Build:** needs Visual Studio 2022 with the **Desktop development with C++** workload. SFML 2.5.1 is already in `vendor/SFML`, so there's nothing else to install.
+A guess has to be in the word list. If it isn't, the row is outlined in red until you press <kbd>Backspace</kbd>, and it doesn't use up a guess.
+
+<img src="images/invalid.png" width="360" alt="A 6-letter board with QWZXJK typed in the second row, outlined in red">
+<br>
+<em>QWZXJK isn't in the word list.</em>
+
+## Build from source
+
+You need Visual Studio 2022 with the **Desktop development with C++** workload. SFML 2.5.1 is included in `vendor/SFML/`, so there's nothing else to install.
 
 1. Open `Weirdle.sln`.
-2. Pick **Release | x64** and build. The exe lands in `build/Release/` with a copy of `assets/` next to it, so you can run it from there or with F5.
+2. Select **Release** and **x64** in the toolbar.
+3. Press <kbd>F5</kbd> to build and run.
 
-Or from a Developer Command Prompt:
+Or build from a Developer Command Prompt in the root folder:
 
 ```bat
 msbuild Weirdle.sln -p:Configuration=Release -p:Platform=x64
 ```
 
-Debug builds work the same way and land in `build/Debug/`. Building never touches the `Weirdle.exe` in the repo root; that's a committed copy of a Release build.
+The result is `build\Release\Weirdle.exe`, with a copy of `assets/` next to it. Debug builds work the same way and go to `build\Debug\`. Neither one overwrites the prebuilt `Weirdle.exe` in the root folder.
 
-## Using it
+## How it works
 
-| Key | Does |
-|---|---|
-| ← → | Pick the word length |
-| Enter | Start, or submit a guess |
-| A–Z | Type a letter |
-| Backspace | Delete a letter |
-| Space | Play again after a round |
+**Word list.** At launch, the game reads `assets/words.txt` and groups the words by length. When you pick a length, it draws a random answer from that group and checks every guess against the same group.
 
-Green means right letter, right spot. Yellow means it's in the word somewhere else. Gray means it's not in the word.
+| Length | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| Words you can guess | 1,292 | 5,454 | 12,478 | 22,157 | 32,906 | 40,161 | 40,727 | 35,529 |
+| Possible answers | 1,292 | 5,454 | 12,478 | 22,157 | 32,143 | 32,768 | 32,768 | 32,768 |
 
-<img src="images/invalid.png" width="360" alt="A 6-letter board with QWZXJK typed in the second row, outlined in red">
-<br>
-<em>Not in the word list: the row turns red until you press Backspace.</em>
+The two rows differ for longer words because of a [random number limit](#known-limitations).
 
-## Known limits
+**Coloring.** Each guess is scored in two passes so that repeated letters come out right. The first pass marks exact matches green and uses up those letters of the answer. The second marks a remaining letter yellow only if the answer still has an unused copy. For example, if the answer is CRANE and you guess EERIE, the last E turns green and the other two turn gray, because CRANE has only one E.
 
-- Windows only. The code is plain C++ and SFML, but the project, prebuilt exe and bundled libraries are Windows x64.
-- If a file in `assets/` is missing, the game quits or draws nothing instead of showing an error.
-- Keyboard only. The on-screen keyboard can't be clicked.
-- No stats or streaks.
-- There's a 2-second pause after the last guess before the results screen.
+**On-screen keyboard.** Each key keeps the best color its letter has earned so far.
 
-## Repo
+## Known limitations
 
-```
-assets/        word list, font, tile sheet, length arrows
-src/           game code
+- **Some long words are never the answer.** The game picks answers with `rand()`, which only goes up to 32,767 on Windows. In the 7- to 10-letter groups, words past that point in the alphabetical list can be guessed but never chosen. For example, no 9-letter answer comes after SLUICIEST.
+- **Some answers are likelier than others.** The values from `rand()` don't divide evenly among the words, so roughly the first half of the 6-letter words come up twice as often as the rest, and roughly the first 60% of the 5-letter words come up 1.5 times as often. The list also contains 625 of the 7-letter words twice, which doubles their chances.
+- **Windows only.** The project file, prebuilt game and bundled libraries are all for 64-bit Windows.
+- **No error messages for missing files.** Without `words.txt` the game closes immediately, and without the font or images it runs with those parts missing.
+- **Keyboard only.** You can't click the on-screen keyboard.
+- **No stats or streaks.**
+- **A 2-second freeze after each round.** The window doesn't respond until the result screen appears.
+
+## Repository layout
+
+```text
+assets/        word list, font, tile sheet and arrow images
+images/        README pictures
+src/
   data/        loads the word list
-  game/        main loop, screens, input
+  game/        startup, main loop, screens and key presses
   keyboard/    on-screen keyboard
   resource/    loads the font and images
-  tile/        board, guess checking, coloring
-vendor/        SFML 2.5.1 headers, libs and debug DLLs
-images/        README pictures
-Weirdle.exe    prebuilt Release build
+  tile/        board, guess checking and coloring
+vendor/        SFML 2.5.1 headers, libraries and debug DLLs
+Weirdle.exe    prebuilt game (Release, x64)
 Weirdle.sln    Visual Studio solution
 ```
 
-### Changes since the original
-
-It now builds from any folder (relative paths, bundled SFML) and runs without a console window. Bug fixes are marked `// FIX:` in the code:
-
-- No more "Not Responding" freezes, and the close button works on every screen
-- Held keys don't repeat
-- Keys typed in other windows are ignored
-- Play again no longer nests a new game inside the old one
-
 ## Credits
 
-Written by Theo Lee and Luke Rogez before AI coding tools. I later used Claude to get it building again, fix the bugs above, tidy names, run clang-format, and write these docs.
+Weirdle was written by Theo Lee and Luke Rogez in 2022, before AI coding tools. In 2026, Theo used Claude to get it building again, fix bugs (marked `// FIX:` in the code), rename and reformat code, reorganize files, remove stray text from the word list, and write these docs.
 
-- [SFML 2.5.1](https://www.sfml-dev.org/) by Laurent Gomila and contributors, zlib license (`vendor/SFML/license.md`).
-- [Comfortaa](https://github.com/alexeiva/comfortaa) font by the Comfortaa Project Authors, SIL Open Font License 1.1 (`assets/OFL.txt`).
-- The word list was put together by hand from online word lists, one length at a time. The tile sheet and arrow images are ours.
+The word list was put together by hand from online word lists, one length at a time. The tile sheet and arrow images are ours.
+
+Weirdle is built on:
+
+- [SFML 2.5.1](https://www.sfml-dev.org/) by Laurent Gomila and contributors, under the [zlib license](vendor/SFML/license.md).
+- [FreeType](https://freetype.org/), which SFML uses to draw text. Portions of this software are copyright © 2014 The FreeType Project (https://freetype.org). All rights reserved.
+- [Comfortaa](https://github.com/alexeiva/comfortaa) by Johan Aakerlund and the Comfortaa Project Authors, under the [SIL Open Font License 1.1](assets/OFL.txt).
 
 ## License
 
-MIT, see [LICENSE](LICENSE). SFML and Comfortaa keep their own licenses.
+Weirdle is released under the [MIT License](LICENSE). SFML, FreeType and Comfortaa keep their own licenses.
