@@ -22,7 +22,8 @@ bool Data::init(string&& path) {
         while (getline(src, txt)) {
             length = txt.length() - 1;
 
-            if (!(length > MAX_WORD_LENGTH) && txt[0] >= 65 && txt[0] <= 90) {
+            // FIX: was !(length > MAX_WORD_LENGTH), which let an 11-letter word write past the end of words.
+            if (length < MAX_WORD_LENGTH && txt[0] >= 65 && txt[0] <= 90) {
                 words[length].push_back(txt);
             }
         }

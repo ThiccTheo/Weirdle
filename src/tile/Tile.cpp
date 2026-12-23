@@ -3,6 +3,7 @@
 #include "../resource/Resource.h"
 #include "../data/Data.h"
 #include "../keyboard/KeyboardKey.h"
+#include <random>
 
 vector<Tile> Tile::tiles;
 const int Tile::SIZE = 60;
@@ -44,7 +45,12 @@ void Tile::init() {
             tiles.push_back(Tile(j, i));
         }
     }
-    hiddenWord = Data::words[Game::wordLength - 1][rand() % Data::words[Game::wordLength - 1].size()];
+    // FIX: was rand() % size. rand() stops at 32,767 on Windows, so words past that point were never picked and some
+    // others came up more often. This gives every word of the chosen length the same chance.
+    static mt19937 generator(random_device{}());
+    const vector<string>& candidates = Data::words[Game::wordLength - 1];
+    uniform_int_distribution<size_t> pickIndex(0, candidates.size() - 1);
+    hiddenWord = candidates[pickIndex(generator)];
 }
 
 void Tile::draw() {

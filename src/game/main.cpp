@@ -4,7 +4,6 @@
 
 int main() {
     if (Data::init("assets/words.txt")) {
-        srand(static_cast<unsigned int>(time(NULL)));
         Game::init();
         Resource::load();
         Game::run();
