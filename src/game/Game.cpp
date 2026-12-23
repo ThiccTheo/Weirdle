@@ -83,8 +83,26 @@ void Game::selectWordLength() {
 
 void Game::gameOver(bool showScreen) {
     if (showScreen) {
-        Time delay = seconds(2);
-        sleep(delay);
+        // FIX: was sleep(), which froze the window. This keeps the final board up for 2 seconds while still handling
+        // window events, so the window can be moved or closed.
+        Clock clock;
+        while (window.isOpen() && clock.getElapsedTime() < seconds(2)) {
+            Event event;
+            while (window.pollEvent(event)) {
+                if (event.type == Event::Closed) {
+                    window.close();
+                }
+            }
+
+            window.clear(Color::White);
+            Tile::draw();
+            KeyboardKey::draw();
+            window.display();
+        }
+        if (!window.isOpen()) {
+            return;
+        }
+
         window.setSize(Vector2u(WIDTH, HEIGHT));
         window.setView(window.getDefaultView());
 
